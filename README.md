@@ -12,6 +12,7 @@ Send notifications when lessons are changed in WebUntis, because they dont seem 
 ## Config
 
 - Set debug logs enabled via `LOG_LEVEL=DEBUG` environment variable.
+- Enable file logging via `LOG_FILE` environment variable (e.g. `LOG_FILE=logs/untis-notifier.log`). Log files are rotated daily and kept for `LOG_MAX_HISTORY` days (default 14).
 - Disable notifications for certain lesson times via `ignoredLessons` in `config.json`, e.g. Thursday lessons 7 and 8:
   ```json
   "ignoredLessons": [{ "day": "THURSDAY", "lessons": [7, 8] }]
