@@ -1,5 +1,6 @@
 package untis
 
+import config.IgnoredLessonConfig
 import config.TimeTableConfig
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.toJavaLocalTime
@@ -10,13 +11,18 @@ import utils.getLogger
 import utils.ifFalse
 import java.time.Duration
 
-class LessonParser(val config: TimeTableConfig, val doubleLessonMaxBreakMinutes: Int) {
+class LessonParser(
+    val config: TimeTableConfig,
+    val doubleLessonMaxBreakMinutes: Int,
+    val ignoredLessons: List<IgnoredLessonConfig> = emptyList()
+) {
     val logger = getLogger()
 
     fun parseChanges(lessons: Iterable<Lesson>): List<LessonChange> = lessons
         .flatMap { it.split() }
         .groupBy { it.lesson.date to it.startTime }
         .flatMap { (_, slot) -> parseSlot(slot) }
+        .filterNot { it.isIgnored() }
         .sortedWith(compareBy({ it.date }, { it.lessonTimes.first }))
         .fold(mutableListOf()) { merged, change ->
             val index = merged.indexOfLast { it.canMergeWith(change) }
@@ -49,6 +55,11 @@ class LessonParser(val config: TimeTableConfig, val doubleLessonMaxBreakMinutes:
             LessonPart(start, starts.getOrNull(index + 1) ?: endTime, this)
         }
     }
+
+    private fun LessonChange.isIgnored(): Boolean =
+        ignoredLessons.any { it.matches(date, lessonTimes.first) }.also { ignored ->
+            if (ignored) logger.debug("ignoring change ({}, {}, {})", date, lessonTimeLabel, lessonName)
+        }
 
     private fun LessonChange.canMergeWith(next: LessonChange) =
         date == next.date &&

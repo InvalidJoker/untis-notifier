@@ -53,7 +53,7 @@ suspend fun main() = coroutineScope {
         }
     }
 
-    val lessonParser = LessonParser(config.timetable, config.doubleLessonMaxBreakMinutes)
+    val lessonParser = LessonParser(config.timetable, config.doubleLessonMaxBreakMinutes, config.ignoredLessons)
 
     val messageFormatter = MessageFormatter(config.messages)
 

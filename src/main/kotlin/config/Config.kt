@@ -36,6 +36,7 @@ data class Config(
         dates = listOf(ReminderDate.SAME_DAY, ReminderDate.FULL_WEEK)
     ),
     val messages: MessageConfig = MessageConfig(),
+    val ignoredLessons: List<IgnoredLessonConfig> = emptyList(),
     val notifications: NotificationConfig
 )
 
