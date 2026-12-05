@@ -16,7 +16,7 @@ class NtfyNotificationProvider(
             "https://www.untis.at/fileadmin/user_upload/Icon-1024x1024.svg"
     }
 
-    override suspend fun sendMessage(message: String) {
+    override suspend fun send(message: String): Boolean =
         ktor.post("${config.url}/${config.topic}") {
             contentType(ContentType.Text.Plain)
 
@@ -37,6 +37,6 @@ class NtfyNotificationProvider(
                 "(NtfyRequest): status=${response.status}, " +
                         "message=${response.bodyAsText()}"
             )
+            response.status.isSuccess()
         }
-    }
 }

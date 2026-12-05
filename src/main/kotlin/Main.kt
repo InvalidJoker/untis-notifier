@@ -76,8 +76,9 @@ suspend fun main() = coroutineScope {
                         )
                         continue
                     }
-                    LessonNotificationStore.add(change, dueReminders)
-                    notificationProvider.sendMessage(messageFormatter.format(change, today))
+                    if (notificationProvider.sendMessage(messageFormatter.format(change, today))) {
+                        LessonNotificationStore.add(change, dueReminders)
+                    }
                 }
             }
             delay(config.untis.refreshDelaySeconds.seconds)
